@@ -257,6 +257,23 @@ sensitive_vars = {
 - [`examples/minimal`](./examples/minimal): one role on hosts Terraform can already reach.
 - [`examples/complete`](./examples/complete): Defender for Endpoint and then Azure Arc on RHEL 8 hosts, each run with `libre_devops.python` first, secrets in `sensitive_vars` and per-host Arc names and tags.
 
+## Terraform policy
+
+[`policies`](./policies) holds [Terraform policies](https://developer.hashicorp.com/terraform/policy) for
+the resources this module manages. In an HCP Terraform or Terraform Enterprise policy set they check
+every plan, whichever module or resource block a resource comes from.
+
+| Policy | Resource | What it asks for |
+|--------|----------|------------------|
+| `failed_run_is_an_error` | `ansible_playbook` | Set `ignore_playbook_failure` to false, so that a failed run is an error, not a warning that hides a host left half configured. Ignore this for a playbook that is meant to fail, for example in a test. |
+
+They warn and never stop a run, and the module works the same without them. To use them, copy the
+folder at a release tag into the repository behind your policy set, and raise `enforcement_level` on
+the ones that should stop a run. They need Terraform 1.17 or later. `just policy` checks them with
+[`tfpolicy`](https://developer.hashicorp.com/terraform/policy/install), and the
+[Terraform policy standards](https://libredevops.org/docs/documents/terraform-policy-standards) say how
+they are written.
+
 ## Developing
 
 You need Terraform, ansible-core, PowerShell 7+ (for the LibreDevOpsHelpers recipes) and [`just`](https://github.com/casey/just). Run `just` to list the recipes:
